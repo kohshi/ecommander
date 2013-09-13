@@ -1,0 +1,34 @@
+#ifndef COMMANDLOOPER_H
+#define COMMANDLOOPER_H
+
+#include <QObject>
+#include <QStringList>
+#include <QProcess>
+
+class CommandLooper : public QObject{
+    Q_OBJECT;
+public:
+    CommandLooper(QObject *parent = 0);
+    ~CommandLooper();
+
+    void addFile(QString file);
+    const QStringList &fileList()const;
+    void clear();
+    
+public slots:
+    void run();
+    void stop();
+
+
+private:
+    QStringList      mFileList;
+    QProcess         *mpProc;
+
+private slots:
+    void processDone(int exitCode, QProcess::ExitStatus exitStatus);
+};
+
+
+inline const QStringList &CommandLooper::fileList()const{ return mFileList; }
+
+#endif//COMMANDLOOPER_H

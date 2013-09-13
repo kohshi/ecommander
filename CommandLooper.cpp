@@ -1,0 +1,56 @@
+#include "CommandLooper.h"
+
+#include <QString>
+#include <QFileInfo>
+#include <QApplication>
+#include <QProcess>
+
+#include <QDebug>
+
+CommandLooper::CommandLooper(QObject *parent){
+    mpProc = new QProcess(this);
+    connect(mpProc, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(processDone(int, QProcess::ExitStatus)));
+
+    mFileList.clear();
+}
+
+CommandLooper::~CommandLooper(){
+    if (mpProc->state() == QProcess::Running) {
+        mpProc->kill();
+        mpProc->waitForFinished();
+    }
+    delete mpProc;
+}
+
+void CommandLooper::run(){
+    foreach(QString ifname, mFileList){
+
+        QFileInfo finfo(ifname);
+        QString ofname;
+        ofname = finfo.absolutePath() + "/" + finfo.baseName() + ".mov";
+        QString cmd = "./bin/ffmpeg -y -i " + ifname + " -vcodec copy -acodec libfaac -ab 128k " + ofname;
+        qDebug() << cmd;
+
+        mpProc->setWorkingDirectory(QApplication::applicationDirPath());
+        mpProc->start(cmd);
+        mpProc->waitForFinished(-1);
+        qDebug() << "dene " << finfo.fileName();
+    }
+}
+
+void CommandLooper::stop(){
+    mpProc->kill();
+}
+
+void CommandLooper::addFile(QString file){
+    mFileList.push_back(file);
+}
+
+void CommandLooper::clear(){
+    mFileList.clear();
+}
+
+void CommandLooper::processDone(int exitCode, QProcess::ExitStatus exitStatus){
+    qDebug() << "exitCode " << exitCode << "stat " << exitStatus;
+}
+

@@ -10,6 +10,8 @@
 class QStringListModel;
 class QProcess;
 
+class CommandLooper;
+
 class eCommander : public QMainWindow
 {
     Q_OBJECT
@@ -19,19 +21,18 @@ public:
     ~eCommander();
     void dragEnterEvent(QDragEnterEvent *e);
     void dropEvent(QDropEvent *e);
-
+    
 private:
     Ui::eCommanderClass ui;
     
     QStringListModel *mpFileListModel;
-    QStringList      mFileList;
-    QProcess         *mpProc;
+
+    CommandLooper *mpLooper;
+    QThread       *mpLooperThread;
     
 private slots:
     void onClear(bool);
     void onExecute(bool);
-
-    void processDone(int exitCode, QProcess::ExitStatus exitStatus);
 };
 
 #endif // ECOMMANDER_H
