@@ -36,6 +36,7 @@ private:
 private slots:
     void onClear(bool);
     void onExecute(bool);
+    void onCanceled(bool);
 
     void updateProgress(int index);
     void finishProgress();

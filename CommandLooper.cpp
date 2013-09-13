@@ -11,6 +11,7 @@ CommandLooper::CommandLooper(QObject *parent){
     mpProc = new QProcess(this);
     connect(mpProc, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(processDone(int, QProcess::ExitStatus)));
 
+    mWasCanceled = false;
     mFileList.clear();
 }
 
@@ -36,12 +37,21 @@ void CommandLooper::run(){
         mpProc->waitForFinished(-1);
         qDebug() << "dene " << finfo.fileName();
         emit done(mFileList.indexOf(ifname));
+
+        if(mWasCanceled){
+            mWasCanceled = false;
+            break;
+        }
     }
     emit finished();
+    mWasCanceled = false;
 }
 
 void CommandLooper::stop(){
-    mpProc->kill();
+    mWasCanceled = true;
+    if (mpProc->state() == QProcess::Running) {
+        mpProc->kill();
+    }
 }
 
 void CommandLooper::addFile(QString file){

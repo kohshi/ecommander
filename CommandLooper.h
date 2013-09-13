@@ -27,6 +27,8 @@ private:
     QStringList      mFileList;
     QProcess         *mpProc;
 
+    volatile bool    mWasCanceled;
+
 private slots:
     void processDone(int exitCode, QProcess::ExitStatus exitStatus);
 };

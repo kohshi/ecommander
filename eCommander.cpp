@@ -24,6 +24,9 @@ eCommander::eCommander(QWidget *parent, Qt::WFlags flags)
 
     connect(mpLooper, SIGNAL(done(int)), this, SLOT(updateProgress(int)));
     connect(mpLooper, SIGNAL(finished()), this, SLOT(finishProgress()));
+    QList<QPushButton *> L = mpProgressDialog->findChildren<QPushButton *>();
+    QPushButton *cancel = L[0];
+    connect(cancel, SIGNAL(clicked(bool)), this, SLOT(onCanceled(bool)));
 
     setAcceptDrops(true);
     
@@ -73,6 +76,11 @@ void eCommander::onExecute(bool checked){
 
     mpLooperThread->start();
     QMetaObject::invokeMethod(mpLooper, "run");
+}
+
+void eCommander::onCanceled(bool checked){
+    qDebug() << "onCanceled";
+    mpLooper->stop();
 }
 
 void eCommander::updateProgress(int index){
