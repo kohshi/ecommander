@@ -14,11 +14,14 @@ public:
     void addFile(QString file);
     const QStringList &fileList()const;
     void clear();
+
+signals:
+    void done(int index);
+    void finished();
     
 public slots:
     void run();
     void stop();
-
 
 private:
     QStringList      mFileList;

@@ -35,7 +35,9 @@ void CommandLooper::run(){
         mpProc->start(cmd);
         mpProc->waitForFinished(-1);
         qDebug() << "dene " << finfo.fileName();
+        emit done(mFileList.indexOf(ifname));
     }
+    emit finished();
 }
 
 void CommandLooper::stop(){

@@ -9,6 +9,7 @@
 
 class QStringListModel;
 class QProcess;
+class QProgressDialog;
 
 class CommandLooper;
 
@@ -30,9 +31,14 @@ private:
     CommandLooper *mpLooper;
     QThread       *mpLooperThread;
     
+    QProgressDialog *mpProgressDialog;
+    
 private slots:
     void onClear(bool);
     void onExecute(bool);
+
+    void updateProgress(int index);
+    void finishProgress();
 };
 
 #endif // ECOMMANDER_H

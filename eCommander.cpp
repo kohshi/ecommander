@@ -7,6 +7,7 @@
 #include <QFileInfo>
 #include <QProcess>
 #include <QThread>
+#include <QProgressDialog>
 
 #include <QDebug>
 
@@ -16,9 +17,13 @@ eCommander::eCommander(QWidget *parent, Qt::WFlags flags)
     ui.setupUi(this);
 
     mpLooper = new CommandLooper(this);
+    mpProgressDialog = new QProgressDialog(this);
 
     connect(ui.buttonExecute, SIGNAL(clicked(bool)), this, SLOT(onExecute(bool)));
     connect(ui.buttonClear, SIGNAL(clicked(bool)), this, SLOT(onClear(bool)));
+
+    connect(mpLooper, SIGNAL(done(int)), this, SLOT(updateProgress(int)));
+    connect(mpLooper, SIGNAL(finished()), this, SLOT(finishProgress()));
 
     setAcceptDrops(true);
     
@@ -60,9 +65,22 @@ void eCommander::onClear(bool clicked){
 
 void eCommander::onExecute(bool checked){
     qDebug("onExecute");
+
+    mpProgressDialog->setMinimum(0);
+    mpProgressDialog->setMaximum(mpLooper->fileList().size());
+    mpProgressDialog->setValue(0);
+    mpProgressDialog->show();
+
     mpLooperThread->start();
     QMetaObject::invokeMethod(mpLooper, "run");
 }
 
+void eCommander::updateProgress(int index){
+    qDebug() << "updateProgress" << index;
+    mpProgressDialog->setValue(index+1);
+}
 
-
+void eCommander::finishProgress(){
+    qDebug() << "finishProgress";
+    mpProgressDialog->hide();
+}
