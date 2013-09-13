@@ -18,6 +18,7 @@ public:
 signals:
     void done(int index);
     void finished();
+    void output(QByteArray data);
     
 public slots:
     void run();
@@ -31,6 +32,7 @@ private:
 
 private slots:
     void processDone(int exitCode, QProcess::ExitStatus exitStatus);
+    void processOutput();
 };
 
 

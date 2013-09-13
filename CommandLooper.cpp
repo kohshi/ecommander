@@ -9,7 +9,11 @@
 
 CommandLooper::CommandLooper(QObject *parent){
     mpProc = new QProcess(this);
+    mpProc->setProcessChannelMode(QProcess::MergedChannels);
+
     connect(mpProc, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(processDone(int, QProcess::ExitStatus)));
+    connect(mpProc, SIGNAL(readyReadStandardOutput()), this, SLOT(processOutput()));
+    //connect(mpProc, SIGNAL(readyReadStandardError()), this, SLOT(processOutput()));
 
     mWasCanceled = false;
     mFileList.clear();
@@ -66,3 +70,9 @@ void CommandLooper::processDone(int exitCode, QProcess::ExitStatus exitStatus){
     qDebug() << "exitCode " << exitCode << "stat " << exitStatus;
 }
 
+void CommandLooper::processOutput(){
+    QByteArray data = mpProc->readAll();
+    if(data.size() > 0){
+        emit output(data);
+    }
+}

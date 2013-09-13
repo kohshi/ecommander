@@ -24,6 +24,8 @@ eCommander::eCommander(QWidget *parent, Qt::WFlags flags)
 
     connect(mpLooper, SIGNAL(done(int)), this, SLOT(updateProgress(int)));
     connect(mpLooper, SIGNAL(finished()), this, SLOT(finishProgress()));
+    connect(mpLooper, SIGNAL(output(QByteArray)), this, SLOT(printOutput(QByteArray)));
+
     QList<QPushButton *> L = mpProgressDialog->findChildren<QPushButton *>();
     QPushButton *cancel = L[0];
     connect(cancel, SIGNAL(clicked(bool)), this, SLOT(onCanceled(bool)));
@@ -64,10 +66,13 @@ void eCommander::onClear(bool clicked){
     qDebug("onClear");
     mpLooper->clear();
     mpFileListModel->setStringList(mpLooper->fileList());
+    ui.commandOutput->clear();
 }
 
 void eCommander::onExecute(bool checked){
     qDebug("onExecute");
+
+    ui.commandOutput->clear();
 
     mpProgressDialog->setMinimum(0);
     mpProgressDialog->setMaximum(mpLooper->fileList().size());
@@ -91,4 +96,9 @@ void eCommander::updateProgress(int index){
 void eCommander::finishProgress(){
     qDebug() << "finishProgress";
     mpProgressDialog->hide();
+}
+
+void eCommander::printOutput(QByteArray data){
+    QString msg = QString(data.data());
+    ui.commandOutput->append(msg);
 }

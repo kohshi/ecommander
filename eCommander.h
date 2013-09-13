@@ -37,9 +37,10 @@ private slots:
     void onClear(bool);
     void onExecute(bool);
     void onCanceled(bool);
-
+    
     void updateProgress(int index);
     void finishProgress();
+    void printOutput(QByteArray data);
 };
 
 #endif // ECOMMANDER_H
