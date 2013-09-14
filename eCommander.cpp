@@ -58,6 +58,8 @@ void eCommander::dropEvent(QDropEvent *e){
         foreach(QUrl url, e->mimeData()->urls()){
             mpLooper->addFile(url.toLocalFile());
         }
+
+        e->acceptProposedAction();
     }
     mpFileListModel->setStringList(mpLooper->fileList());
 }
