@@ -32,7 +32,7 @@ void CommandLooper::run(){
 
         QFileInfo finfo(ifname);
         QString ofname;
-        ofname = finfo.absolutePath() + "/" + finfo.baseName() + ".mp4";
+        ofname = (mOutputDir.isEmpty() ? finfo.absolutePath() : mOutputDir) + "/" + finfo.baseName() + ".mp4";
         QString cmd = "/usr/local/bin/ffmpeg -y -i " + ifname + " -vcodec copy -acodec libfaac -ab 128k " + ofname;
         qDebug() << cmd;
 
@@ -68,6 +68,10 @@ void CommandLooper::removeFile(QString file){
 
 void CommandLooper::clear(){
     mFileList.clear();
+}
+
+void CommandLooper::setOutputDir(QString dir){
+    mOutputDir = dir;
 }
 
 void CommandLooper::processDone(int exitCode, QProcess::ExitStatus exitStatus){

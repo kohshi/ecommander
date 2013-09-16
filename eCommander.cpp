@@ -11,6 +11,7 @@
 #include <QFileInfo>
 #include <QDirIterator>
 #include <QStringList>
+#include <QFileDialog>
 
 #include <QDebug>
 
@@ -104,6 +105,10 @@ void eCommander::onDelete(){
 
 void eCommander::onExecute(){
     qDebug("onExecute");
+
+    QFileInfo fileInfo(mpLooper->fileList()[0]);
+    QString outputDir = QFileDialog::getExistingDirectory(this, "Choose output folder", fileInfo.absolutePath());
+    mpLooper->setOutputDir(outputDir);
 
     ui.commandOutput->clear();
 
