@@ -22,8 +22,9 @@ eCommander::eCommander(QWidget *parent, Qt::WFlags flags)
     mpLooper = new CommandLooper(this);
     mpProgressDialog = new QProgressDialog(this);
 
-    connect(ui.buttonExecute, SIGNAL(clicked(bool)), this, SLOT(onExecute(bool)));
-    connect(ui.buttonClear, SIGNAL(clicked(bool)), this, SLOT(onClear(bool)));
+    connect(ui.buttonExecute, SIGNAL(clicked()), this, SLOT(onExecute()));
+    connect(ui.buttonClear, SIGNAL(clicked()), this, SLOT(onClear()));
+    connect(ui.buttonDelete, SIGNAL(clicked()), this, SLOT(onDelete()));
 
     connect(mpLooper, SIGNAL(done(int)), this, SLOT(updateProgress(int)));
     connect(mpLooper, SIGNAL(finished()), this, SLOT(finishProgress()));
@@ -31,13 +32,14 @@ eCommander::eCommander(QWidget *parent, Qt::WFlags flags)
 
     QList<QPushButton *> L = mpProgressDialog->findChildren<QPushButton *>();
     QPushButton *cancel = L[0];
-    connect(cancel, SIGNAL(clicked(bool)), this, SLOT(onCanceled(bool)));
+    connect(cancel, SIGNAL(clicked()), this, SLOT(onCanceled()));
 
     setAcceptDrops(true);
     
     mpFileListModel = new QStringListModel(this);
     mpFileListModel->setStringList(mpLooper->fileList());
     ui.fileListView->setModel(mpFileListModel);
+    ui.fileListView->setSelectionMode(QAbstractItemView::ExtendedSelection);
 
     mpLooperThread = new QThread();
     mpLooper->moveToThread(mpLooperThread);
@@ -84,14 +86,23 @@ void eCommander::dropEvent(QDropEvent *e){
     mpFileListModel->setStringList(mpLooper->fileList());
 }
 
-void eCommander::onClear(bool clicked){
+void eCommander::onClear(){
     qDebug("onClear");
     mpLooper->clear();
     mpFileListModel->setStringList(mpLooper->fileList());
     ui.commandOutput->clear();
 }
 
-void eCommander::onExecute(bool checked){
+void eCommander::onDelete(){
+    QStringList selectedList;
+    QModelIndexList selected = ui.fileListView->selectionModel()->selectedIndexes();
+    foreach(QModelIndex index, selected){
+        mpLooper->removeFile(mpFileListModel->data(index, Qt::DisplayRole).toString());
+    }
+    mpFileListModel->setStringList(mpLooper->fileList());
+}
+
+void eCommander::onExecute(){
     qDebug("onExecute");
 
     ui.commandOutput->clear();
@@ -105,7 +116,7 @@ void eCommander::onExecute(bool checked){
     QMetaObject::invokeMethod(mpLooper, "run");
 }
 
-void eCommander::onCanceled(bool checked){
+void eCommander::onCanceled(){
     qDebug() << "onCanceled";
     mpLooper->stop();
 }

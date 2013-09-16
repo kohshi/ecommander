@@ -34,9 +34,10 @@ private:
     QProgressDialog *mpProgressDialog;
     
 private slots:
-    void onClear(bool);
-    void onExecute(bool);
-    void onCanceled(bool);
+    void onClear();
+    void onDelete();
+    void onExecute();
+    void onCanceled();
     
     void updateProgress(int index);
     void finishProgress();
