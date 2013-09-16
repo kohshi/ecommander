@@ -8,6 +8,9 @@
 #include <QProcess>
 #include <QThread>
 #include <QProgressDialog>
+#include <QFileInfo>
+#include <QDirIterator>
+#include <QStringList>
 
 #include <QDebug>
 
@@ -56,7 +59,24 @@ void eCommander::dragEnterEvent(QDragEnterEvent *e){
 void eCommander::dropEvent(QDropEvent *e){
     if(e->mimeData()->hasUrls()){
         foreach(QUrl url, e->mimeData()->urls()){
-            mpLooper->addFile(url.toLocalFile());
+            QFileInfo fileInfo(url.path());
+            if(fileInfo.isFile()){
+                mpLooper->addFile(url.toLocalFile());
+            }
+            else if(fileInfo.isDir()){
+                QStringList targetExts;
+                targetExts << "mts" << "m2ts";
+
+                QDirIterator dirWalker(fileInfo.absoluteFilePath(), QDir::Files | QDir::NoSymLinks, QDirIterator::Subdirectories);
+                while(dirWalker.hasNext()){
+                    dirWalker.next();// take next
+                    QFileInfo curFileInfo = dirWalker.fileInfo();
+
+                    if(curFileInfo.isFile() && targetExts.contains(curFileInfo.completeSuffix(), Qt::CaseInsensitive)){
+                        mpLooper->addFile(curFileInfo.filePath());
+                    }
+                }
+            }
         }
 
         e->acceptProposedAction();
