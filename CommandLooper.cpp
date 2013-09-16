@@ -62,6 +62,10 @@ void CommandLooper::addFile(QString file){
     mFileList.push_back(file);
 }
 
+void CommandLooper::removeFile(QString file){
+    mFileList.removeAll(file);
+}
+
 void CommandLooper::clear(){
     mFileList.clear();
 }

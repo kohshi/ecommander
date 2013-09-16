@@ -12,6 +12,7 @@ public:
     ~CommandLooper();
 
     void addFile(QString file);
+    void removeFile(QString file);
     const QStringList &fileList()const;
     void clear();
 
