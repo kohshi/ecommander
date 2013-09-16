@@ -12,3 +12,6 @@ HEADERS += CommandLooper.h eCommander.h
 FORMS += eCommander.ui
 SOURCES += CommandLooper.cpp eCommander.cpp main.cpp
 RESOURCES += eCommander.qrc
+
+macx: ICON = eCommander.icns
+
