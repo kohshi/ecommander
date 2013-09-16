@@ -15,6 +15,7 @@ public:
     void removeFile(QString file);
     const QStringList &fileList()const;
     void clear();
+    void setOutputDir(QString dir);
 
 signals:
     void done(int index);
@@ -27,6 +28,7 @@ public slots:
 
 private:
     QStringList      mFileList;
+    QString          mOutputDir;
     QProcess         *mpProc;
 
     volatile bool    mWasCanceled;
