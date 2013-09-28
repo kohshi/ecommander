@@ -4,6 +4,7 @@
 #include <QFileInfo>
 #include <QApplication>
 #include <QProcess>
+#include <QStringList>
 
 #include <QDebug>
 
@@ -33,11 +34,13 @@ void CommandLooper::run(){
         QFileInfo finfo(ifname);
         QString ofname;
         ofname = (mOutputDir.isEmpty() ? finfo.absolutePath() : mOutputDir) + "/" + finfo.baseName() + ".mp4";
-        QString cmd = "/usr/local/bin/ffmpeg -y -i " + ifname + " -vcodec copy -acodec libfaac -ab 128k " + ofname;
-        qDebug() << cmd;
+        QString cmd = "/usr/local/bin/ffmpeg";
+        QStringList args = QStringList() << "-y" << "-i" << ifname
+                        << "-vcodec" << "copy" << "-acodec" << "libfaac" << "-ab" << "128k" << ofname;
+        qDebug() << args;
 
         mpProc->setWorkingDirectory(QApplication::applicationDirPath());
-        mpProc->start(cmd);
+        mpProc->start(cmd, args);
         mpProc->waitForFinished(-1);
         qDebug() << "done " << finfo.fileName();
         emit done(mFileList.indexOf(ifname));
